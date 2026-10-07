@@ -1,0 +1,58 @@
+services:
+
+  redis:
+    image: redis:7
+    container_name: redis
+
+  server1:
+    build: .
+    container_name: server1
+    working_dir: /app
+    command: python server.py
+    volumes:
+      - ./wordcount_server:/app
+    depends_on:
+      - redis
+
+  server2:
+    build: .
+    container_name: server2
+    working_dir: /app
+    command: python server.py
+    volumes:
+      - ./wordcount_server:/app
+    depends_on:
+      - redis
+
+  server3:
+    build: .
+    container_name: server3
+    working_dir: /app
+    command: python server.py
+    volumes:
+      - ./wordcount_server:/app
+    depends_on:
+      - redis
+
+  load_balancer:
+    build: .
+    container_name: load_balancer
+    working_dir: /app
+    command: python -u load_balancer.py
+    volumes:
+      - ./load_balancer:/app
+    depends_on:
+      - server1
+      - server2
+      - server3
+
+  client:
+    build: .
+    container_name: client
+    working_dir: /app
+    volumes:
+      - ./wordcount_client:/app
+    depends_on:
+      - load_balancer
+    stdin_open: true
+    tty: true
