@@ -8,7 +8,7 @@ services:
     build: .
     container_name: server1
     working_dir: /app
-    command: python server.py
+    command: python -u server.py
     volumes:
       - ./wordcount_server:/app
     depends_on:
@@ -18,7 +18,7 @@ services:
     build: .
     container_name: server2
     working_dir: /app
-    command: python server.py
+    command: python -u server.py
     volumes:
       - ./wordcount_server:/app
     depends_on:
@@ -28,7 +28,7 @@ services:
     build: .
     container_name: server3
     working_dir: /app
-    command: python server.py
+    command: python -u server.py
     volumes:
       - ./wordcount_server:/app
     depends_on:
@@ -38,7 +38,7 @@ services:
     build: .
     container_name: load_balancer
     working_dir: /app
-    command: python -u load_balancer.py
+    command: python -u load_balancer.py ${LB_ALGORITHM:-least_connections}
     volumes:
       - ./load_balancer:/app
     depends_on:
