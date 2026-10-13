@@ -29,15 +29,14 @@ def makeRequest(keyword, text_reference):
     end = perf_counter()
     latency = (end - start) * 1000
 
-    print(
-        "Request: number of occurrences of '", keyword, "' in '", text_reference, "'\n",
-        "   Reply:   ", result, "occurrences\n",
-        "   Latency: ", latency, "ms"
-    )
-
     return result, latency    
 
 if __name__ == "__main__":
     keyword = sys.argv[1]
     text_reference = sys.argv[2]
-    makeRequest(keyword, text_reference)
+    result, latency = makeRequest(keyword, text_reference)
+    print(
+        "Request: number of occurrences of '", keyword, "' in '", text_reference, "'\n",
+        "   Reply:   ", result, "occurrences\n",
+        "   Latency: ", latency, "ms"
+    )
