@@ -16,19 +16,22 @@ def plot(rates, avg_latencies, tail_latencies):
         tail_latencies (list): The measured 99%ile tail latencies for each rate.
     """
     # plot 1
-    plt.xlabel("rate [requests per second]")
-    plt.ylabel("execution latency [ms]")
+    plt1 = plt.subplot(121)
+    plt.xlabel("rate (requests per second)")
+    plt.ylabel("execution latency (milliseconds)")
+    plt.xticks(rates)
     plt.grid(True)
     plt.plot(rates, avg_latencies, 'ob--')
-    plt.savefig("plots/plot1_" + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime("%d-%m-%Y_%H-%M-%S"))
-    plt.close()
 
     # plot 2
-    plt.xlabel("rate [requests per second]")
-    plt.ylabel("99%ile latency [ms]")
+    plt.subplot(122, sharex=plt1, sharey=plt1)
+    plt.xlabel("rate (requests per second)")
+    plt.ylabel("99%ile latency (milliseconds)")
     plt.grid(True)
-    plt.plot(rates, tail_latencies, 'ob--')
-    plt.savefig("plots/plot2_" + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime("%d-%m-%Y_%H-%M-%S"))
+    plt.plot(rates, tail_latencies, 'og--')
+    
+    plt.tight_layout()
+    plt.savefig("plots/plot_" + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime("%Y%m%d-%H%M%S"))
     plt.close()
 
 def getWordList():
