@@ -76,6 +76,7 @@ async def handle_client(client_reader, client_writer):
 				server_reader, server_writer = await asyncio.wait_for(asyncio.open_connection(chosen_server, 12345), timeout = 5)
 			except OSError:
 				dead_servers.add(chosen_server)
+				active_connections[chosen_server] -= 1
 				print("Connection failed, adding", chosen_server, "to list of dead servers.")
 			else:
 				connection_successful = True
