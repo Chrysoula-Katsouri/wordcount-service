@@ -29,6 +29,8 @@ def makeRequest(keyword, text_reference):
     end = perf_counter()
     latency = (end - start) * 1000
 
+    conn.close()
+
     return result, latency    
 
 if __name__ == "__main__":

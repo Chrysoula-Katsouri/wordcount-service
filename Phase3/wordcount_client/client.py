@@ -14,12 +14,13 @@ def makeRequest(keyword, text_reference):
         (int, float): The number of occurrences and the execution latency of the request
     """
     conn = rpyc.connect("load_balancer", 8888)
-    print("Connected to load balancer")
+    #print("Connected to load balancer")
 
     start = perf_counter()
     result=conn.root.wordcount(keyword,text_reference)
     end=perf_counter()
     latency = (end - start) * 1000
+    conn.close()
     return result, latency
 
 if __name__ == "__main__":
