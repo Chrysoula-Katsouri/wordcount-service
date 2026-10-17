@@ -72,11 +72,14 @@ async def handle_client(client_reader, client_writer):
 			await asyncio.sleep(5)
 		else:
 			try:
+				print("Attempting connection to", chosen_server)
 				server_reader, server_writer = await asyncio.wait_for(asyncio.open_connection(chosen_server, 12345), timeout = 5)
 			except OSError:
 				dead_servers.add(chosen_server)
+				print("Connection failed, adding", chosen_server, "to list of dead servers.")
 			else:
 				connection_successful = True
+				print("Connection successful, continuing.")
 
 	print("Forwarding to", chosen_server)
 	if algorithm == "least_response_time":
