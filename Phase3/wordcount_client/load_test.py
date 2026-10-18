@@ -33,19 +33,21 @@ def plot(rates, avg_latencies, tail_latencies):
     plt.plot(rates, tail_latencies, 'og--')
     
     plt.tight_layout()
-    plt.savefig("plots/plot_" + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime("%Y%m%d-%H%M%S"))
+    plot_path = "plots/plot_" + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime("%Y%m%d-%H%M%S")
+    plt.savefig(plot_path)
     plt.close()
+    print("Plot saved under", plot_path)
 
-def getWordList():
+def getWordList(wordfile):
     """Creates and returns a list of words from the words.txt file that will be used as keywords.
 
     Returns:
         list: A randomly sorted list of distinct words to use as keywords
     """
-    with open("words.txt", "r", encoding="utf-8") as file:
+    with open(wordfile, "r", encoding="utf-8") as file:
         text = file.read()
         words = text.split()
-    return list(set(words)) # to remove duplicates and shuffle
+    return list(dict.fromkeys(words)) # to remove duplicates but maintain the order
 
 def callAndSave(latencies, keyword):
     """Calls the client method to make a request with the given keyword and appends the latency of the request to the given list.
@@ -68,7 +70,7 @@ def createThreads(threads, keywords, nr_requests, latencies):
     for i in range(nr_requests):
         threads.append(threading.Thread(target=callAndSave, args=(latencies, keywords[i].strip(string.punctuation))))
 
-def main(rates = [50.0, 70.0, 90.0, 110.0, 130.0], nr_trials = 2, nr_requests = 500):
+def main(rates = [50.0, 70.0, 90.0, 110.0, 130.0], nr_trials = 2, nr_requests = 500, wordfile = "words.txt", shuffle = False):
     """Main function that uses the helper functions to measure and plot the execution latency of the word count service. Each of the given rates is applied for 'nr_trials' rounds of 'nr_requests' requests. The mean and 99%ile latencies are computed and plotted for each rate separately.
 
     Args:
@@ -83,7 +85,9 @@ def main(rates = [50.0, 70.0, 90.0, 110.0, 130.0], nr_trials = 2, nr_requests = 
     avg_latencies = [0.0] * len(rates)
     tail_latencies = [0.0] * len(rates)
 
-    all_keywords = getWordList()
+    all_keywords = getWordList(wordfile)
+    if shuffle:
+        random.shuffle(all_keywords)
     curr_index = 0
     
     for i in range(len(rates)):
@@ -94,18 +98,19 @@ def main(rates = [50.0, 70.0, 90.0, 110.0, 130.0], nr_trials = 2, nr_requests = 
 
         for _ in range(nr_trials):
 
+            print("Sending", nr_requests, "requests at rate", rate, "...")
+
             threads = []
 
             # Create all threads for the current rate
             if curr_index + nr_requests > len(all_keywords):
                 print("ATTENTION: there are not enough keywords to use a different one in each request!")
                 curr_index = 0
-                random.shuffle(all_keywords)
+                if shuffle:
+                    random.shuffle(all_keywords)
             keywords = all_keywords[curr_index:curr_index+nr_requests]
             createThreads(threads, keywords, nr_requests, curr_latencies)
             curr_index += nr_requests
-
-            starttime = time.perf_counter()
 
             # Start each thread
             t0 = 0.0
@@ -114,21 +119,15 @@ def main(rates = [50.0, 70.0, 90.0, 110.0, 130.0], nr_trials = 2, nr_requests = 
                     t1 = time.perf_counter() # after
                     tsleep = 1.0/rate - (t1 - t0)
                     if tsleep < 0.0:
-                        print("ATTENTION: there is a negative sleep time! The request rate might not be ensured.")
+                        print("ATTENTION: there is a negative sleep time! The request rate might not be ensured.", tsleep)
                     else:
                         time.sleep(tsleep) # wait before starting to ensure the correct rate
                 t0 = time.perf_counter() # before
                 t.start() # starts the thread, i.e. starts the request, but doesn't wait for the reply to return
-            
-            invoketime = time.perf_counter() - starttime
-            
+                        
             # Wait for all threads to finish, i.e. replies from the server to return
             for t in threads:
                 t.join()
-
-            endtime = time.perf_counter() - starttime
-
-            print("Requests at rate", rate, "per second took", invoketime, "seconds to be invoked (should be a bit more than", nr_requests / rate, "seconds), and", endtime - invoketime, "more seconds to end (should be less than", max(curr_latencies)/1000.0, "seconds)")
 
         nr_measurements = len(curr_latencies)
         assert nr_measurements == (nr_requests * nr_trials)
@@ -144,5 +143,7 @@ if __name__ == "__main__":
     arg_parser.add_argument('-r', '-rates', nargs='+', type=float, dest='rates', default=[50.0, 70.0, 90.0, 110.0, 130.0], help="The rates at which requests are sent, in requests per second")
     arg_parser.add_argument('-t', '-trials', type=int, dest='nr_trials', default=2, help="The number of trials per rate")
     arg_parser.add_argument('-req', '-requests', type=int, dest='nr_requests', default=500, help="The number of requests per trial")
+    arg_parser.add_argument('-w', '-words', type=str, dest='wordfile', default="words.txt", help="The file from which the words to use as keywords should be taken.")
+    arg_parser.add_argument('-s', '-shuffle', type=bool, dest='shuffle', default=True, help="Whether the list of words to use as keywords should be shuffled or not.")
     args = arg_parser.parse_args()
     main(**vars(args))
