@@ -118,9 +118,7 @@ def main(rates = [50.0, 70.0, 90.0, 110.0, 130.0], nr_trials = 2, nr_requests = 
                 if not t0 == 0.0:
                     t1 = time.perf_counter() # after
                     tsleep = 1.0/rate - (t1 - t0)
-                    if tsleep < 0.0:
-                        print("ATTENTION: there is a negative sleep time! The request rate might not be ensured.", tsleep)
-                    else:
+                    if tsleep > 0.0:
                         time.sleep(tsleep) # wait before starting to ensure the correct rate
                 t0 = time.perf_counter() # before
                 t.start() # starts the thread, i.e. starts the request, but doesn't wait for the reply to return
