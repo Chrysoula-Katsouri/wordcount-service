@@ -1,14 +1,12 @@
-
-
-
 import asyncio
 import sys
 import time 
 from time import perf_counter
 
-algorithm = sys.argv[1]
+valid_algorithms = ["least_connections", "least_response_time"]
+algorithm = sys.argv[1] if sys.argv[1] in valid_algorithms else valid_algorithms[0]
 
-
+# forward message from reader to writer
 async def forward(reader, writer): #general function for forwardning
     while True:
         data = await reader.read(100)
@@ -19,7 +17,6 @@ async def forward(reader, writer): #general function for forwardning
         writer.write(data)  
         await writer.drain() 
     writer.close()
-    
 
 servers = ["server1", "server2", "server3"]
 active_connections = {
@@ -32,9 +29,10 @@ response_times = {
     "server2": None,
     "server3": None
 }
+
 def server_with_least_connections():
-    result = min(active_connections, key=active_connections.get)
-    return result
+    return min(active_connections, key=active_connections.get)
+
 def server_with_least_response_time():
     unmeasured_servers = [
         server for server in servers
@@ -52,21 +50,19 @@ def server_with_least_response_time():
         )
     )
     
+# called every time a client sends a request
 async def handle_client(client_reader, client_writer):
     
-    
+    print("New request received")
     if algorithm == "least_connections":
         chosen_server = server_with_least_connections()
-        active_connections[chosen_server] += 1
-        print("Selected", chosen_server, "| Active connections:", active_connections)
-    
     elif algorithm == "least_response_time":
-        
         chosen_server = server_with_least_response_time()
-        active_connections[chosen_server] += 1
-        
     
-
+    active_connections[chosen_server] += 1
+    print(f"Selected {chosen_server}: {list(active_connections.values())}")
+    
+    # connect loadbalancer to server
     server_reader, server_writer = await asyncio.open_connection(
     chosen_server, 12345
     )
@@ -76,25 +72,17 @@ async def handle_client(client_reader, client_writer):
         start = perf_counter()
 
     await asyncio.gather(
-    forward(client_reader, server_writer),
-    forward(server_reader, client_writer))
+    forward(client_reader, server_writer), # forward request from client to server
+    forward(server_reader, client_writer)) # forward reply from server to client
+
     if algorithm == "least_response_time":
         end = perf_counter()
-        response_times[chosen_server] = (end - start) * 1000
-        active_connections[chosen_server] -= 1
-
-        print(
-        "Finished", chosen_server,
-        "| Response time:", response_times[chosen_server],
-        "| Active connections:", active_connections
-        )
-
-    if algorithm == "least_connections":
-        active_connections[chosen_server] -= 1
-        print("Finished", chosen_server, "| Active connections:", active_connections)   
-
+        curr_response_time = (end - start) * 1000
+        response_times[chosen_server] = curr_response_time if response_times[chosen_server] is None else curr_response_time * 0.1 + response_times[chosen_server] * 0.9
+        print(f"Response time of {chosen_server} updated: {list(response_times.values())}")
     
-
+    active_connections[chosen_server] -= 1
+    print(f"Finished {chosen_server}, connection closed: {list(active_connections.values())}")
 
 async def main():
     proxy = await asyncio.start_server(
@@ -103,13 +91,9 @@ async def main():
         8888
     )
     print("Load balancer is listening on port 8888")
+    print("Load balancer is running with algorithm", algorithm)
 
     async with proxy:
         await proxy.serve_forever()
 
-
-
-
 asyncio.run(main())
-
-
