@@ -91,7 +91,8 @@ async def handle_client(client_reader, client_writer):
 	forward(server_reader, client_writer))
 	if algorithm == "least_response_time":
 		end = perf_counter()
-		response_times[chosen_server] = (end - start) * 1000
+		curr_response_time = (end - start) * 1000
+        response_times[chosen_server] = curr_response_time if response_times[chosen_server] is None else curr_response_time * 0.1 + response_times[chosen_server] * 0.9
 		active_connections[chosen_server] -= 1
 
 		print(
