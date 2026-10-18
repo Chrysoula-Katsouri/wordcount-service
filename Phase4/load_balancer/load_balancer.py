@@ -115,7 +115,7 @@ async def heartbeat():
 					await writer.wait_closed()
 					dead_servers.discard(server)
 				except OSError:
-					pass
+					dead_servers.add(server)
 		else:
 			await asyncio.sleep(5)
 
