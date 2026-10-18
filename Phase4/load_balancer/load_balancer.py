@@ -107,14 +107,17 @@ async def handle_client(client_reader, client_writer):
 
 async def heartbeat():
 	while True:
+		await asyncio.sleep(5)
 		for server in servers.copy():
 			try:
 				reader, writer = await asyncio.wait_for(asyncio.open_connection(server, 12345), timeout = 5)
 				writer.close()
 				await writer.wait_closed()
 				dead_servers.discard(server)
+				print("server", server, "is OK")
 			except OSError:
 				dead_servers.add(server)
+				print(server, "is DOWN")
 
 async def main():
 	proxy = await asyncio.start_server(
