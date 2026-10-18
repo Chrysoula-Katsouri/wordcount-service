@@ -2,6 +2,8 @@ import redis
 import rpyc
 import string
 import time
+import threading
+print_lock = threading.Lock() 
 
 from rpyc.utils.server import ThreadedServer # or ForkingServer
 import os
@@ -46,7 +48,11 @@ class MyService(rpyc.Service):
         key = text_reference + ":" + keyword 
         cached_result = r.get(key) 
         if cached_result is not None:
+            with print_lock:
+                print(f"CACHE HIT: {key}, result = {cached_result}", flush=True)
             return int(cached_result)
+        with print_lock:
+            print(f"CACHE MISS: {key}", flush=True)
         tokens=self.exposed_openthefile(keyword,text_reference)
         if tokens==None:
             return -1
