@@ -31,14 +31,14 @@ response_times = {
 dead_servers = set()
 
 def server_with_least_connections():
-	if not [server for server in servers if server not in dead_servers]:
+	if len(dead_servers) == len(servers):
 		return "error"
 
 	result = min({server: active_connections[server] for server in active_connections if server not in dead_servers}, key=active_connections.get)
 	return result
 
 def server_with_least_response_time():
-	if not [server for server in servers if server not in dead_servers]:
+	if len(dead_servers) == len(servers):
 		return "error"
 
 	unmeasured_servers = [
