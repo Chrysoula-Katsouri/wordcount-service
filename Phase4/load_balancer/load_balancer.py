@@ -47,7 +47,7 @@ def server_with_least_response_time():
 	]
 
 	if unmeasured_servers:
-		return min([server for server in unmeasured_servers if server not in dead_servers], key=active_connections.get)
+		return min([server for server in unmeasured_servers], key=active_connections.get)
 
 	return min(
 		{server: response_times[server] for server in active_connections if server not in dead_servers},
