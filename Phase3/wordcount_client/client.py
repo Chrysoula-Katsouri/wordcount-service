@@ -14,7 +14,6 @@ def makeRequest(keyword, text_reference):
         (int, float): The number of occurrences and the execution latency of the request
     """
     conn = rpyc.connect("load_balancer", 8888)
-    #print("Connected to load balancer")
 
     start = perf_counter()
     result=conn.root.wordcount(keyword,text_reference)
@@ -32,9 +31,3 @@ if __name__ == "__main__":
         "   Reply:   ", result, "occurrences\n",
         "   Latency: ", latency, "ms"
     )
-    
-    #not necessary , its an extra rpyc found,
-    #ound,message=root.SearchforFile(keyword,text_reference)
-    #if found 
-        
-    #print(message)
