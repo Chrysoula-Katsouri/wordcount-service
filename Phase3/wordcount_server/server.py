@@ -40,10 +40,7 @@ class MyService(rpyc.Service):
         #askredis , if the key isn't cached in Redis , server starts the implementation
         key = text_reference + ":" + keyword 
         cached_result = r.get(key) 
-        #previousif cached_result is not None:
-            #previousprint("CACHE HIT:", key, "result =", cached_result)
-            #prevousreturn int(cached_result)
-        #previousprint("CACHE MISS:", key)
+       
         if cached_result is not None:
             with print_lock:
                 print(f"CACHE HIT: {key}, result = {cached_result}", flush=True)
