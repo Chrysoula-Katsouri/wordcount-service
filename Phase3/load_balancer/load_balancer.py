@@ -2,7 +2,7 @@ import asyncio
 import sys
 import time 
 from time import perf_counter
-
+# Choose the algorithm from the command line (default: least_connections)
 valid_algorithms = ["least_connections", "least_response_time"]
 algorithm = sys.argv[1] if sys.argv[1] in valid_algorithms else valid_algorithms[0]
 
@@ -10,26 +10,27 @@ algorithm = sys.argv[1] if sys.argv[1] in valid_algorithms else valid_algorithms
 async def forward(reader, writer): #general function for forwardning
     while True:
         data = await reader.read(100)
-
+        # Stop when the other side closes
         if not data:
             break
-
+        # Send the data on
         writer.write(data)  
         await writer.drain() 
     writer.close()
-
+# List of the available servers
 servers = ["server1", "server2", "server3"]
 active_connections = {
     "server1": 0,
     "server2": 0,
     "server3": 0
 }
+# Average response time per server (None = not measured yet)
 response_times = {
     "server1": None,
     "server2": None,
     "server3": None
 }
-
+# Pick the server with the fewest open connections
 def server_with_least_connections():
     return min(active_connections, key=active_connections.get)
 
@@ -38,7 +39,7 @@ def server_with_least_response_time():
         server for server in servers
         if response_times[server] is None
     ]
-
+    # Try unmeasured servers first
     if unmeasured_servers:
         return min(unmeasured_servers, key=active_connections.get)
 
@@ -70,7 +71,7 @@ async def handle_client(client_reader, client_writer):
     print("Forwarding to", chosen_server)
     if algorithm == "least_response_time":
         start = perf_counter()
-
+    # Forward data in both directions at the same time
     await asyncio.gather(
     forward(client_reader, server_writer), # forward request from client to server
     forward(server_reader, client_writer)) # forward reply from server to client
@@ -80,10 +81,10 @@ async def handle_client(client_reader, client_writer):
         curr_response_time = (end - start) * 1000
         response_times[chosen_server] = curr_response_time if response_times[chosen_server] is None else curr_response_time * 0.1 + response_times[chosen_server] * 0.9
         print(f"Response time of {chosen_server} updated: {list(response_times.values())}")
-    
+    # Request finished, one less open connection
     active_connections[chosen_server] -= 1
     print(f"Finished {chosen_server}, connection closed: {list(active_connections.values())}")
-
+# Start the load balancer on port 8888
 async def main():
     proxy = await asyncio.start_server(
         handle_client,

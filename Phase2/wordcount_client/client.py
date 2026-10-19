@@ -13,29 +13,33 @@ def makeRequest(keyword, text_reference):
     Returns:
         (int, float): The number of occurrences and the execution latency of the request
     """
-    # keyword =input("Enter the keyword:")
-    # text_reference=input("Enter the text_reference:")
+    # Open a connection to the RPyC server.
+    # "server" is the hostname of the server (e.g. the service name in Docker),
+    # and 12345 is the port it listens on.
 
     conn = rpyc.connect("server", 12345)
     
-    #not necessary , its an extra rpyc found,
-    #ound,message=root.SearchforFile(keyword,text_reference)
-    #if found 
-        
-    #print(message)
-        
+    
+    # Start the timer right before the remote call.   
     start = perf_counter()
+    # Call the server's exposed "wordcount" method; it returns the number of
+    # occurrences of the keyword in the given text file.
     result = conn.root.wordcount(keyword,text_reference)
+    # Stop the timer right after the reply arrives.
     end = perf_counter()
     latency = (end - start) * 1000
+    # Close the connection to free resources on both client and server.
 
     conn.close()
 
     return result, latency    
 
 if __name__ == "__main__":
+    # First argument: the keyword to search for.
     keyword = sys.argv[1]
+    # Second argument: the name of the text file on the server.
     text_reference = sys.argv[2]
+    # Send the request and get back the count and latency.
     result, latency = makeRequest(keyword, text_reference)
     print(
         "Request: number of occurrences of '", keyword, "' in '", text_reference, "'\n",
