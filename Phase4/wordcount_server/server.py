@@ -72,7 +72,7 @@ class MyService(rpyc.Service):
              
         r.set(key, count)
         with print_lock:
-            print(f"Computed result: {count}", flush=True)
+            print(f"Computed result for {key}: {count}", flush=True)
 
         
        
