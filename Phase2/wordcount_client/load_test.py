@@ -4,6 +4,7 @@ import datetime
 import string
 import argparse
 import random
+import os
 import matplotlib.pyplot as plt
 from client import makeRequest
 from math import floor
@@ -33,8 +34,11 @@ def plot(rates, avg_latencies, tail_latencies):
     plt.plot(rates, tail_latencies, 'og--')
     
     plt.tight_layout()
-    plot_path = "plots/plot_" + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime("%Y%m%d-%H%M%S")
-    plt.savefig("plots/plot_" + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime("%Y%m%d-%H%M%S"))
+    dir_path = "plots"
+    if not os.path.exists(dir_path):
+        os.makedirs(dir_path)
+    plot_path = dir_path + "/plot_" + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime("%Y%m%d-%H%M%S")
+    plt.savefig(plot_path)
     plt.close()
     print("Plot saved under", plot_path)
 
@@ -47,7 +51,9 @@ def getWordList(wordfile):
     with open(wordfile, "r", encoding="utf-8") as file:
         text = file.read()
         words = text.split()
-    return list(dict.fromkeys(words)) # to remove duplicates but maintain the order
+        # remove duplicates but maintain the order
+        distinct_words = {word.strip(string.punctuation): None for word in words}
+    return list(distinct_words)
 
 def callAndSave(latencies, keyword):
     """Calls the client method to make a request with the given keyword and appends the latency of the request to the given list.
@@ -68,9 +74,9 @@ def createThreads(threads, keywords, nr_requests, latencies):
         latencies (list): A list of measured latencies of the different requests
     """
     for i in range(nr_requests):
-        threads.append(threading.Thread(target=callAndSave, args=(latencies, keywords[i].strip(string.punctuation))))
+        threads.append(threading.Thread(target=callAndSave, args=(latencies, keywords[i])))
 
-def main(rates = [50.0, 70.0, 90.0, 110.0, 130.0], nr_trials = 2, nr_requests = 500, wordfile = "words.txt", shuffle = True):
+def main(rates = [50.0, 70.0, 90.0, 110.0, 130.0], nr_trials = 2, nr_requests = 500, wordfile = "words.txt", shuffle = False):
     """Main function that uses the helper functions to measure and plot the execution latency of the word count service. Each of the given rates is applied for 'nr_trials' rounds of 'nr_requests' requests. The mean and 99%ile latencies are computed and plotted for each rate separately.
 
     Args:
@@ -142,6 +148,6 @@ if __name__ == "__main__":
     arg_parser.add_argument('-t', '-trials', type=int, dest='nr_trials', default=2, help="The number of trials per rate")
     arg_parser.add_argument('-req', '-requests', type=int, dest='nr_requests', default=500, help="The number of requests per trial")
     arg_parser.add_argument('-w', '-words', type=str, dest='wordfile', default="words.txt", help="The file from which the words to use as keywords should be taken.")
-    arg_parser.add_argument('-s', '-shuffle', type=bool, dest='shuffle', default=True, help="Whether the list of words to use as keywords should be shuffled or not.")
+    arg_parser.add_argument('-s', '-shuffle', dest='shuffle', action='store_true', help="Whether the list of words to use as keywords should be shuffled or not.")
     args = arg_parser.parse_args()
     main(**vars(args))
