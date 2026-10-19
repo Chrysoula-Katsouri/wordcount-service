@@ -7,7 +7,7 @@ valid_algorithms = ["least_connections", "least_response_time"]
 algorithm = sys.argv[1] if sys.argv[1] in valid_algorithms else valid_algorithms[0]
 
 # forward message from reader to writer
-async def forward(reader, writer): #general function for forwardning
+async def forward(reader, writer): # general function for forwarding
     while True:
         data = await reader.read(100)
         # Stop when the other side closes
@@ -17,6 +17,7 @@ async def forward(reader, writer): #general function for forwardning
         writer.write(data)  
         await writer.drain() 
     writer.close()
+    await writer.wait_close()
 # List of the available servers
 servers = ["server1", "server2", "server3"]
 active_connections = {
