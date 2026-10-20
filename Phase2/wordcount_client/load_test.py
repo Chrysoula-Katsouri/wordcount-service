@@ -37,6 +37,7 @@ def plot(rates, avg_latencies, tail_latencies):
     dir_path = "plots"
     if not os.path.exists(dir_path):
         os.makedirs(dir_path)
+    #folder for the plots 
     plot_path = dir_path + "/plot_" + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=2))).strftime("%Y%m%d-%H%M%S")
     plt.savefig(plot_path)
     plt.close()

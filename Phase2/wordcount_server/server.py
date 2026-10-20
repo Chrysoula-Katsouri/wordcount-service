@@ -68,5 +68,8 @@ class MyService(rpyc.Service):
 
 # Start the server on port 12345
 if __name__ == "__main__":
-    server = ThreadedServer(MyService, port = 12345)
+    # The server waits on port 12345 for the load balancer to connect
+    # (load_balancer.py: asyncio.open_connection(chosen_server, 12345)).
+    # ThreadedServer creates a new thread for every connection.
+    server = ThreadedServer(MyService, port = 12345) 
     server.start()
