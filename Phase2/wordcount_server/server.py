@@ -64,8 +64,6 @@ class MyService(rpyc.Service):
 
         # store the answer   
         r.set(key, count)
-        with print_lock:
-            print(f"Computed result for {key}: {count}", flush=True)
         return count
 
 # Start the server on port 12345
