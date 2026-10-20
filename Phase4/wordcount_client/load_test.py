@@ -76,7 +76,7 @@ def createThreads(threads, keywords, nr_requests, latencies):
     for i in range(nr_requests):
         threads.append(threading.Thread(target=callAndSave, args=(latencies, keywords[i])))
 
-def main(rates = [50.0, 70.0, 90.0, 110.0, 130.0], nr_trials = 2, nr_requests = 500, wordfile = "words.txt", shuffle = False):
+def main(rates = [50.0, 70.0, 90.0, 110.0, 130.0], nr_trials = 2, nr_requests = 500, wordfile = "words.txt", shuffle = False, no_plot = False):
     """Main function that uses the helper functions to measure and plot the execution latency of the word count service. Each of the given rates is applied for 'nr_trials' rounds of 'nr_requests' requests. The mean and 99%ile latencies are computed and plotted for each rate separately.
 
     Args:
@@ -139,7 +139,8 @@ def main(rates = [50.0, 70.0, 90.0, 110.0, 130.0], nr_trials = 2, nr_requests = 
         tail_index = floor(0.99 * nr_measurements)
         tail_latencies[i] = sorted(curr_latencies)[tail_index]
         
-    plot(rates, avg_latencies, tail_latencies)
+    if not no_plot:
+        plot(rates, avg_latencies, tail_latencies)
 
 if __name__ == "__main__":
     # optional arguments to specify the rates, number of trials per rate, and number of requests per trial
@@ -148,6 +149,7 @@ if __name__ == "__main__":
     arg_parser.add_argument('-t', '-trials', type=int, dest='nr_trials', default=2, help="The number of trials per rate")
     arg_parser.add_argument('-req', '-requests', type=int, dest='nr_requests', default=500, help="The number of requests per trial")
     arg_parser.add_argument('-w', '-words', type=str, dest='wordfile', default="words.txt", help="The file from which the words to use as keywords should be taken.")
-    arg_parser.add_argument('-s', '-shuffle', dest='shuffle', action='store_true', help="Whether the list of words to use as keywords should be shuffled or not.")
+    arg_parser.add_argument('-s', '-shuffle', dest='shuffle', action='store_true', help="Activate shuffling of the list of words to use as keywords.")
+    arg_parser.add_argument('-no-plot', dest='no_plot', action='store_true', help="Disable plotting the latencies.")
     args = arg_parser.parse_args()
     main(**vars(args))
