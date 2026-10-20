@@ -18,7 +18,7 @@ async def forward(reader, writer): # general function for forwarding
         writer.write(data)  
         await writer.drain() 
     writer.close()
-    await writer.wait_close()
+    await writer.wait_closed()
 
 # List of the available servers
 servers = ["server1", "server2", "server3"]
