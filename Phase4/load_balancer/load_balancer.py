@@ -81,12 +81,14 @@ async def handle_client(client_reader, client_writer):
 		elif algorithm == "least_response_time":
 			chosen_server = server_with_least_response_time()
 			# count the request for the chosen server right away
-		active_connections[chosen_server] += 1
-		print(f"Selected {chosen_server}: {list(active_connections.values())}")
+		
         # no server is alive: wait 5 seconds and try again
 		if chosen_server == "error":
+			print("All servers down. Trying again...")
 			await asyncio.sleep(5)
 		else:
+			active_connections[chosen_server] += 1
+			print(f"Selected {chosen_server}: {list(active_connections.values())}")
 			try:
 				# connect to the chosen server (port 12345), wait at most 5 seconds
 				print("Attempting connection to", chosen_server)

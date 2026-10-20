@@ -16,11 +16,17 @@ def makeRequest(keyword, text_reference):
     conn = rpyc.connect("load_balancer", 8888)
 
     start = perf_counter()
-    result=conn.root.wordcount(keyword,text_reference)
-    end=perf_counter()
-    latency = (end - start) * 1000
-    conn.close()
-    return result, latency
+    try:
+        result=conn.root.wordcount(keyword,text_reference)
+    except TimeoutError:
+        print("Load balancer took too long to reply. Request for '", keyword , "' discarded.")
+        conn.close()
+        return -2, float("inf")
+    else:
+        end=perf_counter()
+        latency = (end - start) * 1000
+        conn.close()
+        return result, latency
 
 if __name__ == "__main__":
     keyword = sys.argv[1]
@@ -29,7 +35,7 @@ if __name__ == "__main__":
     if result == -1:
         # the server returns -1 when the text file does not exist
         print("The file '" + text_reference + "' does not exist on the server.")
-    else:
+    elif result > 0:
         print(
             "Request: number of occurrences of '", keyword, "' in '", text_reference, "'\n",
             "   Reply:   ", result, "occurrences\n",
