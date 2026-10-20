@@ -8,11 +8,7 @@ number_of_requests = 5
 def handle_request(keyword,text_reference):
     conn = rpyc.connect("load_balancer", 8888)
     print("Connected to load balancer")
-        
-    
-        
-        
-            
+
     start = perf_counter()
     result=conn.root.wordcount(keyword,text_reference)
     end=perf_counter()
@@ -21,8 +17,6 @@ def handle_request(keyword,text_reference):
     print(result , latency)
     conn.close()
 
-                
-    
 # Creating multiple threads
 threads = [threading.Thread(target=handle_request, args=(keyword, text_reference)) for i in range(number_of_requests)] 
 
@@ -31,4 +25,3 @@ for thread in threads:
 
 for thread in threads:
     thread.join()
-

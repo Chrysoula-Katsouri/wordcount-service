@@ -2,8 +2,9 @@ import asyncio
 import sys
 import time 
 from time import perf_counter
-# Choose the algorithm from the command line (default: least_connections)
+
 valid_algorithms = ["least_connections", "least_response_time"]
+# Choose the algorithm from the command line (default: least_connections)
 algorithm = sys.argv[1] if sys.argv[1] in valid_algorithms else valid_algorithms[0]
 
 # forward message from reader to writer
@@ -18,19 +19,23 @@ async def forward(reader, writer): # general function for forwarding
         await writer.drain() 
     writer.close()
     await writer.wait_close()
+
 # List of the available servers
 servers = ["server1", "server2", "server3"]
+
 active_connections = {
     "server1": 0,
     "server2": 0,
     "server3": 0
 }
+
 # Average response time per server (None = not measured yet)
 response_times = {
     "server1": None,
     "server2": None,
     "server3": None
 }
+
 # Pick the server with the fewest open connections
 def server_with_least_connections():
     return min(active_connections, key=active_connections.get)
@@ -85,6 +90,7 @@ async def handle_client(client_reader, client_writer):
     # Request finished, one less open connection
     active_connections[chosen_server] -= 1
     print(f"Finished {chosen_server}, connection closed: {list(active_connections.values())}")
+
 # Start the load balancer on port 8888
 async def main():
     proxy = await asyncio.start_server(

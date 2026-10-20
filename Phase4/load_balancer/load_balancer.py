@@ -4,6 +4,7 @@ import time
 from time import perf_counter
 
 valid_algorithms = ["least_connections", "least_response_time"]
+# Choose the algorithm from the command line (default: least_connections)
 algorithm = sys.argv[1] if sys.argv[1] in valid_algorithms else valid_algorithms[0]
 
 # forward message from reader to writer
@@ -20,16 +21,19 @@ async def forward(reader, writer): # general function for forwarding
 	await writer.wait_closed()
 
 servers = ["server1", "server2", "server3"]
+
 active_connections = {
 	"server1": 0,
 	"server2": 0,
 	"server3": 0
 }
+
 response_times = {
 	"server1": None,
 	"server2": None,
 	"server3": None
 }
+
 dead_servers = set()
 
 def server_with_least_connections():
@@ -66,11 +70,8 @@ async def handle_client(client_reader, client_writer):
 	while not connection_successful:
 		if algorithm == "least_connections":
 			chosen_server = server_with_least_connections()
-			# active_connections[chosen_server] += 1
-			# print("Selected", chosen_server, "| Active connections:", active_connections)
 		elif algorithm == "least_response_time":
 			chosen_server = server_with_least_response_time()
-			# active_connections[chosen_server] += 1
 		active_connections[chosen_server] += 1
 		print(f"Selected {chosen_server}: {list(active_connections.values())}")
 
@@ -101,21 +102,11 @@ async def handle_client(client_reader, client_writer):
 		curr_response_time = (end - start) * 1000
 		response_times[chosen_server] = curr_response_time if response_times[chosen_server] is None else curr_response_time * 0.1 + response_times[chosen_server] * 0.9
 		print(f"Response time of {chosen_server} updated: {list(response_times.values())}")
-		# active_connections[chosen_server] -= 1
-
-		# print(
-		# 	"Finished", chosen_server,
-		# 	"| Response time:", response_times[chosen_server],
-		# 	"| Active connections:", active_connections
-		# )
-
-	# if algorithm == "least_connections":
-	# 	active_connections[chosen_server] -= 1
-	# 	print("Finished", chosen_server, "| Active connections:", active_connections)   
 
 	active_connections[chosen_server] -= 1
 	print(f"Finished {chosen_server}, connection closed: {list(active_connections.values())}")
 
+# checks which servers are reachable and which are not
 async def heartbeat():
 	while True:
 		await asyncio.sleep(5)
@@ -130,6 +121,7 @@ async def heartbeat():
 				dead_servers.add(server)
 				print(server, "is DOWN")
 
+# Start the load balancer on port 8888
 async def main():
 	proxy = await asyncio.start_server(
 		handle_client,

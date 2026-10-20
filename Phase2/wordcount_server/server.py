@@ -24,10 +24,7 @@ class MyService(rpyc.Service):
         else :
             return True,('file found. Beginning the service.')
             
-        
-             
-            
-    # Open the file and return its words as a list       
+    # Open the file and return its words as a list
     def exposed_openthefile(self,keyword,text_reference):
         
         found, message = self.exposed_searchforfile(keyword, text_reference)
@@ -41,11 +38,10 @@ class MyService(rpyc.Service):
             tokens = text.split()
             
             return tokens
-          
-    
+
     # Count how many times the keyword appears in the file
     def exposed_wordcount(self,keyword,text_reference):
-        #askredis , if the key isn't cached in Redis , server starts the implementation
+        # ask redis, if the key isn't cached in Redis, server starts the implementation
         key = text_reference + ":" + keyword 
         cached_result = r.get(key) 
         if cached_result is not None:
@@ -66,17 +62,12 @@ class MyService(rpyc.Service):
             if word==keyword:
                     count=count+1
 
-        #store the answer 
-             
+        # store the answer   
         r.set(key, count)
+        with print_lock:
+            print(f"Computed result for {key}: {count}", flush=True)
         return count
-    
-   
-        
 
-      
-    
-    
 # Start the server on port 12345
 if __name__ == "__main__":
     server = ThreadedServer(MyService, port = 12345)

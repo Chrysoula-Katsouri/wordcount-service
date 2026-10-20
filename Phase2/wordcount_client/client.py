@@ -16,9 +16,7 @@ def makeRequest(keyword, text_reference):
     # Open a connection to the RPyC server.
     # "server" is the hostname of the server (e.g. the service name in Docker),
     # and 12345 is the port it listens on.
-
     conn = rpyc.connect("server", 12345)
-    
     
     # Start the timer right before the remote call.   
     start = perf_counter()
@@ -28,8 +26,8 @@ def makeRequest(keyword, text_reference):
     # Stop the timer right after the reply arrives.
     end = perf_counter()
     latency = (end - start) * 1000
-    # Close the connection to free resources on both client and server.
 
+    # Close the connection to free resources on both client and server.
     conn.close()
 
     return result, latency    
