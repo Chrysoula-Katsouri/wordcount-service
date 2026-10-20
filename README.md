@@ -26,9 +26,9 @@ Added functionality: basic request-reply interaction between client and server
 
     - Send multiple requests at a certain rate and measure and plot the execution latencies
 
-        `docker compose exec client python load_test.py [-r *rates] [-t nr_trials] [-req nr_requests] [-w wordfile] [-s]`
+        `docker compose exec client python load_test.py [-r *rates] [-t nr_trials] [-req nr_requests] [-w wordfile] [-s] [-no-plot]`
 
-        Sends for each rate specified in `*rates` `nr_trials` rounds of each `nr_requests` requests at that rate, while using distinct keywords from the file `wordfile` in a shuffled order if `-s` is appended or in original order otherwise. Measures the execution latency of each request and saves the plot of the average and 99th-percentile latencies per rate on the client under `plots/plot_YYYYMMDD-HHMMSS.png`.
+        Sends for each rate specified in `*rates` `nr_trials` rounds of each `nr_requests` requests at that rate, while using distinct keywords from the file `wordfile` in a shuffled order if `-s` is appended or in original order otherwise. Measures the execution latency of each request and saves the plot of the average and 99th-percentile latencies per rate on the client under `plots/plot_YYYYMMDD-HHMMSS.png`, except if `-no-plot` is appended.
 
         Default values: `*rates = [50, 70, 90, 110, 130]`, `nr_trials = 2`, `nr_requests = 500`, `wordfile = "words.txt"`, no shuffling
 
@@ -60,9 +60,9 @@ Added functionality: server replicas and load balancing
 
     - Send multiple requests at a certain rate and measure and plot the execution latencies
 
-        `docker compose exec client python load_test.py [-r *rates] [-t nr_trials] [-req nr_requests] [-w wordfile] [-s]`
+        `docker compose exec client python load_test.py [-r *rates] [-t nr_trials] [-req nr_requests] [-w wordfile] [-s] [-no-plot]`
 
-        Sends for each rate specified in `*rates` `nr_trials` rounds of each `nr_requests` requests at that rate, while using distinct keywords from the file `wordfile` in a shuffled order if `-s` is appended or in original order otherwise. Measures the execution latency of each request and saves the plot of the average and 99th-percentile latencies per rate on the client under `plots/plot_YYYYMMDD-HHMMSS.png`.
+        Sends for each rate specified in `*rates` `nr_trials` rounds of each `nr_requests` requests at that rate, while using distinct keywords from the file `wordfile` in a shuffled order if `-s` is appended or in original order otherwise. Measures the execution latency of each request and saves the plot of the average and 99th-percentile latencies per rate on the client under `plots/plot_YYYYMMDD-HHMMSS.png`, except if `-no-plot` is appended.
 
         Default values: `*rates = [50, 70, 90, 110, 130]`, `nr_trials = 2`, `nr_requests = 500`, `wordfile = "words.txt"`, no shuffling
 
@@ -94,9 +94,9 @@ Added functionality: fault tolerance
 
     - Send multiple requests at a certain rate and measure and plot the execution latencies
 
-        `docker compose exec client python load_test.py [-r *rates] [-t nr_trials] [-req nr_requests] [-w wordfile] [-s]`
+        `docker compose exec client python load_test.py [-r *rates] [-t nr_trials] [-req nr_requests] [-w wordfile] [-s] [-no-plot]`
 
-        Sends for each rate specified in `*rates` `nr_trials` rounds of each `nr_requests` requests at that rate, while using distinct keywords from the file `wordfile` in a shuffled order if `-s` is appended or in original order otherwise. Measures the execution latency of each request and saves the plot of the average and 99th-percentile latencies per rate on the client under `plots/plot_YYYYMMDD-HHMMSS.png`.
+        Sends for each rate specified in `*rates` `nr_trials` rounds of each `nr_requests` requests at that rate, while using distinct keywords from the file `wordfile` in a shuffled order if `-s` is appended or in original order otherwise. Measures the execution latency of each request and saves the plot of the average and 99th-percentile latencies per rate on the client under `plots/plot_YYYYMMDD-HHMMSS.png`, except if `-no-plot` is appended.
 
         Default values: `*rates = [50, 70, 90, 110, 130]`, `nr_trials = 2`, `nr_requests = 500`, `wordfile = "words.txt"`, no shuffling
 
