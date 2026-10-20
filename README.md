@@ -100,7 +100,7 @@ Added functionality: fault tolerance
 
         Default values: `*rates = [50, 70, 90, 110, 130]`, `nr_trials = 2`, `nr_requests = 500`, `wordfile = "words.txt"`, no shuffling
 
-3. Stop or start one or multiple server(s) in terminal 2
+3. Stop or start one or multiple server(s) in terminal 3
 
     - Stop a server
 
