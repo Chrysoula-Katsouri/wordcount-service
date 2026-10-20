@@ -26,8 +26,12 @@ if __name__ == "__main__":
     keyword = sys.argv[1]
     text_reference = sys.argv[2]
     result, latency = makeRequest(keyword, text_reference)
-    print(
-        "Request: number of occurrences of '", keyword, "' in '", text_reference, "'\n",
-        "   Reply:   ", result, "occurrences\n",
-        "   Latency: ", latency, "ms"
-    )
+    if result == -1:
+        # the server returns -1 when the text file does not exist
+        print("The file '" + text_reference + "' does not exist on the server.")
+    else:
+        print(
+            "Request: number of occurrences of '", keyword, "' in '", text_reference, "'\n",
+            "   Reply:   ", result, "occurrences\n",
+            "   Latency: ", latency, "ms"
+        )
