@@ -44,7 +44,8 @@ Added functionality: server replicas and load balancing
 
 1. Start the docker containers in terminal 1
 
-    `LB_ALGORITHM=algorithm docker compose up --build`
+    MacOS: `LB_ALGORITHM=algorithm docker compose up --build`
+    Windows: `$env:LB_ALGORITHM="algorithm" docker compose up --build`
 
     Substitute `algorithm` with the desired load balancing algorithm, which can be either `"least_connections"` or `"least_response_time"`.
 
@@ -78,7 +79,8 @@ Added functionality: fault tolerance
 
 1. Start the docker containers in terminal 1
 
-    `LB_ALGORITHM=algorithm docker compose up --build`
+    MacOS: `LB_ALGORITHM=algorithm docker compose up --build`
+    Windows: `$env:LB_ALGORITHM="algorithm" docker compose up --build`
 
     Substitute `algorithm` with the desired load balancing algorithm, which can be either `"least_connections"` or `"least_response_time"`.
 
